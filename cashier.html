@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>薄荷糖开发技术服务 · 收款</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --mint:#39c89a; --mint-deep:#1f8f6e; --cream:#fff8ec; --peach:#ff8c66;
+  --peach-deep:#ea6a46; --ink:#2c3a33; --mute:#7c8c82; --line:#e4decf;
+  color-scheme: light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  min-height:100vh;color:var(--ink);
+  font-family:"Nunito","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(60% 40% at 15% 0%, #d7f6e9 0%, transparent 60%),
+    radial-gradient(55% 35% at 100% 10%, #ffe3d1 0%, transparent 55%),
+    var(--cream);
+  display:flex;align-items:center;justify-content:center;
+  padding:max(22px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom));
+}
+.wrap{width:100%;max-width:380px;position:relative}
+
+/* candy-wrapper card: scalloped top & bottom edge */
+.card{
+  position:relative;background:#fff;border-radius:28px;
+  padding:30px 24px 26px;
+  box-shadow:0 18px 40px rgba(31,80,60,.14);
+}
+.card::before,.card::after{
+  content:"";position:absolute;left:10px;right:10px;height:16px;
+  background-image:radial-gradient(circle at 50% 0, transparent 8px, #fff 8.5px);
+  background-size:20px 16px; background-repeat:repeat-x;
+}
+.card::before{top:-8px}
+.card::after{bottom:-8px;transform:scaleY(-1)}
+
+.brand{text-align:center}
+.brand .mark{font-size:30px;line-height:1}
+.brand h1{
+  margin:8px 0 0;font-size:21px;font-weight:700;
+  font-family:"Baloo 2","Nunito",sans-serif;color:var(--mint-deep);letter-spacing:.01em;
+}
+.brand p{margin:6px 0 0;font-size:13px;color:var(--mute)}
+
+.amount{margin-top:22px;text-align:center}
+.amount .tag{
+  display:inline-block;font-size:12px;color:var(--mint-deep);background:#e6f9f1;
+  padding:4px 12px;border-radius:999px;font-weight:600;
+}
+.amount .val{
+  margin-top:10px;display:flex;align-items:baseline;justify-content:center;gap:4px;min-height:58px;
+}
+.amount .yen{font-size:24px;font-weight:700;color:var(--peach-deep)}
+.amount .num{
+  font-family:"Baloo 2",sans-serif;font-size:42px;font-weight:700;color:var(--ink);
+}
+.amount .num.empty{color:var(--line)}
+.amount .caret{width:3px;height:34px;background:var(--peach);border-radius:2px;align-self:center;animation:blink 1s steps(2) infinite}
+.hint{height:18px;font-size:12px;color:var(--peach-deep);margin-top:2px}
+
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.pad button{
+  height:50px;border:0;border-radius:14px;background:#f3f8f3;color:var(--ink);
+  font-family:"Baloo 2",sans-serif;font-size:21px;font-weight:700;
+}
+.pad button:active{background:#e4efe4}
+.pad .del{font-family:"Nunito",sans-serif;font-size:14px;font-weight:600;color:var(--mute)}
+
+.divider{display:flex;align-items:center;gap:10px;margin:22px 0 16px;color:var(--mute);font-size:12px}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.timer-row{display:flex;align-items:center;justify-content:space-between}
+.timer-row span{font-size:13px;color:var(--mute)}
+.timer-row time{
+  font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:700;color:var(--mint-deep);
+  font-variant-numeric:tabular-nums;
+}
+.timer-row time.low{color:var(--peach-deep)}
+.timer-row time.end{color:var(--mute)}
+.beads{display:grid;grid-template-columns:repeat(60,1fr);gap:2px;height:7px;margin-top:8px}
+.beads i{display:block;border-radius:2px;background:var(--mint);height:100%;font-style:normal;transition:background .3s}
+.beads i.gone{background:var(--line)}
+.timer-row.low ~ .beads i:not(.gone){background:var(--peach-deep)}
+
+.qrbox{
+  margin-top:18px;display:flex;align-items:center;gap:14px;padding:14px;
+  background:#f8f6ef;border-radius:18px;border:1px solid var(--line);
+}
+.qrbox .pic{flex:none;width:76px;height:76px;background:#fff;border-radius:12px;padding:6px;position:relative;overflow:hidden}
+.qrbox .pic svg{display:block;width:100%;height:100%}
+.qrbox .pic .gone{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#fff;font-size:10px;color:var(--mute);text-align:center;padding:4px}
+.qrbox.off .pic svg{display:none}
+.qrbox.off .pic .gone{display:flex}
+.qrbox .txt{font-size:12px;color:var(--mute);line-height:1.6}
+.qrbox .txt b{display:block;color:var(--ink);font-size:13px;margin-bottom:2px}
+
+.pay{
+  display:block;width:100%;height:56px;margin-top:20px;border:0;border-radius:18px;
+  color:#fff;font-size:18px;font-weight:700;font-family:"Baloo 2",sans-serif;letter-spacing:.03em;
+  background:linear-gradient(180deg,#ff9b77,var(--peach-deep));
+  box-shadow:0 10px 24px rgba(234,106,70,.35);
+}
+.pay:disabled{background:#e7e1d2;color:var(--mute);box-shadow:none}
+.pay:active:not(:disabled){filter:brightness(.95);transform:translateY(1px)}
+
+.foot{text-align:center;font-size:12px;color:var(--mute);margin-top:14px}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:#2c3a33;color:#fff;font-size:13.5px;padding:12px 18px;border-radius:14px;max-width:88%;
+  line-height:1.5;display:none;z-index:9;box-shadow:0 10px 24px rgba(0,0,0,.2);
+}
+.toast.on{display:block}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main class="card">
+    <div class="brand">
+      <div class="mark">🍬</div>
+      <h1 id="merchant">薄荷糖开发技术服务</h1>
+      <p id="item">技术开发服务费</p>
+    </div>
+
+    <section class="amount">
+      <span class="tag">输入付款金额</span>
+      <div class="val"><span class="yen">¥</span><span class="num empty" id="num">0.00</span><span class="caret"></span></div>
+      <div class="hint" id="hint"></div>
+    </section>
+
+    <section class="pad" id="pad">
+      <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button>
+      <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button>
+      <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button>
+      <button data-k=".">.</button><button data-k="0">0</button><button data-k="del" class="del">删除</button>
+    </section>
+
+    <div class="divider">或扫码打开支付宝</div>
+
+    <div class="timer-row" id="timerRow">
+      <span>收款链接有效时间</span>
+      <time id="time">60:00</time>
+    </div>
+    <div class="beads" id="beads"></div>
+
+    <div class="qrbox" id="qrbox">
+      <div class="pic">
+        <svg viewBox="0 0 33 33" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="支付宝付款二维码"><rect width="100%" height="100%" fill="#fff"/><path fill="#1f2d24" d="M2 2h7v1h-7zM11 2h6v1h-6zM21 2h2v1h-2zM24 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM14 3h1v1h-1zM16 3h2v1h-2zM19 3h2v1h-2zM22 3h1v1h-1zM24 3h1v1h-1zM30 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h2v1h-2zM14 4h1v1h-1zM16 4h3v1h-3zM21 4h2v1h-2zM24 4h1v1h-1zM26 4h3v1h-3zM30 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM13 5h1v1h-1zM15 5h1v1h-1zM17 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM24 5h1v1h-1zM26 5h3v1h-3zM30 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM11 6h4v1h-4zM16 6h1v1h-1zM18 6h1v1h-1zM21 6h1v1h-1zM24 6h1v1h-1zM26 6h3v1h-3zM30 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h3v1h-3zM14 7h2v1h-2zM17 7h2v1h-2zM22 7h1v1h-1zM24 7h1v1h-1zM30 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h7v1h-7zM11 9h1v1h-1zM17 9h1v1h-1zM20 9h1v1h-1zM2 10h5v1h-5zM8 10h3v1h-3zM15 10h1v1h-1zM19 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM27 10h1v1h-1zM29 10h1v1h-1zM3 11h1v1h-1zM5 11h1v1h-1zM7 11h1v1h-1zM9 11h1v1h-1zM11 11h4v1h-4zM16 11h3v1h-3zM20 11h7v1h-7zM30 11h1v1h-1zM2 12h1v1h-1zM4 12h2v1h-2zM7 12h2v1h-2zM10 12h1v1h-1zM14 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM26 12h1v1h-1zM3 13h2v1h-2zM6 13h1v1h-1zM10 13h2v1h-2zM13 13h1v1h-1zM17 13h1v1h-1zM25 13h1v1h-1zM27 13h1v1h-1zM2 14h1v1h-1zM4 14h1v1h-1zM6 14h3v1h-3zM10 14h2v1h-2zM15 14h1v1h-1zM17 14h3v1h-3zM22 14h1v1h-1zM28 14h3v1h-3zM4 15h2v1h-2zM9 15h2v1h-2zM13 15h2v1h-2zM16 15h1v1h-1zM18 15h1v1h-1zM21 15h2v1h-2zM24 15h3v1h-3zM29 15h2v1h-2zM3 16h2v1h-2zM6 16h1v1h-1zM8 16h1v1h-1zM10 16h2v1h-2zM15 16h1v1h-1zM17 16h1v1h-1zM19 16h2v1h-2zM22 16h1v1h-1zM26 16h2v1h-2zM3 17h3v1h-3zM9 17h1v1h-1zM11 17h2v1h-2zM17 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM26 17h2v1h-2zM29 17h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM8 18h1v1h-1zM12 18h1v1h-1zM15 18h1v1h-1zM17 18h3v1h-3zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h1v1h-1zM2 19h1v1h-1zM9 19h1v1h-1zM12 19h3v1h-3zM16 19h1v1h-1zM18 19h1v1h-1zM21 19h6v1h-6zM28 19h3v1h-3zM2 20h1v1h-1zM5 20h4v1h-4zM10 20h2v1h-2zM14 20h1v1h-1zM17 20h2v1h-2zM22 20h1v1h-1zM25 20h1v1h-1zM27 20h1v1h-1zM2 21h1v1h-1zM4 21h1v1h-1zM6 21h1v1h-1zM10 21h5v1h-5zM16 21h2v1h-2zM20 21h1v1h-1zM22 21h4v1h-4zM27 21h1v1h-1zM2 22h3v1h-3zM6 22h1v1h-1zM8 22h4v1h-4zM15 22h1v1h-1zM17 22h1v1h-1zM19 22h1v1h-1zM21 22h9v1h-9zM10 23h1v1h-1zM12 23h3v1h-3zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h1v1h-1zM22 23h1v1h-1zM26 23h1v1h-1zM29 23h2v1h-2zM2 24h7v1h-7zM10 24h2v1h-2zM17 24h2v1h-2zM20 24h3v1h-3zM24 24h1v1h-1zM26 24h3v1h-3zM2 25h1v1h-1zM8 25h1v1h-1zM12 25h1v1h-1zM14 25h1v1h-1zM18 25h1v1h-1zM21 25h2v1h-2zM26 25h1v1h-1zM2 26h1v1h-1zM4 26h3v1h-3zM8 26h1v1h-1zM10 26h3v1h-3zM15 26h1v1h-1zM18 26h2v1h-2zM22 26h7v1h-7zM2 27h1v1h-1zM4 27h3v1h-3zM8 27h1v1h-1zM10 27h2v1h-2zM13 27h2v1h-2zM16 27h1v1h-1zM22 27h1v1h-1zM28 27h1v1h-1zM30 27h1v1h-1zM2 28h1v1h-1zM4 28h3v1h-3zM8 28h1v1h-1zM10 28h1v1h-1zM17 28h1v1h-1zM20 28h1v1h-1zM23 28h2v1h-2zM26 28h1v1h-1zM28 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM12 29h2v1h-2zM17 29h1v1h-1zM20 29h3v1h-3zM24 29h2v1h-2zM29 29h1v1h-1zM2 30h7v1h-7zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM17 30h3v1h-3zM21 30h1v1h-1zM24 30h2v1h-2zM28 30h1v1h-1z"/></svg>
+        <div class="gone">已失效</div>
+      </div>
+      <div class="txt"><b>支付宝扫一扫</b>打开后在支付宝内完成付款</div>
+    </div>
+
+    <button class="pay" id="payBtn" disabled>确认付款</button>
+    <p class="foot">点击付款将跳转至支付宝完成支付</p>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var LINK = 'alipays://platformapi/startapp?appId=2021007125648342';
+  var DURATION = 60 * 60 * 1000;
+  var MAX = 50000;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* beads init */
+  var beads = $('beads');
+  for(var i=0;i<60;i++){ beads.appendChild(document.createElement('i')); }
+  var ticks = beads.children;
+
+  /* ===== 倒计时：到期永久失效，刷新不恢复 ===== */
+  var KEY='candy_deadline_2021007125648342', deadline=0, expired=false;
+  try{ deadline=+localStorage.getItem(KEY)||0; }catch(e){}
+  if(!deadline){ deadline=Date.now()+DURATION; try{localStorage.setItem(KEY,String(deadline));}catch(e){} }
+
+  function p2(n){ return n<10?'0'+n:''+n; }
+  function expire(){
+    expired=true;
+    $('time').textContent='00:00'; $('time').className='end';
+    $('timerRow').classList.remove('low');
+    for(var i=0;i<60;i++) ticks[i].className='gone';
+    $('qrbox').classList.add('off');
+    update();
+  }
+  function tick(){
+    if(expired) return;
+    var left=Math.max(0,deadline-Date.now());
+    if(left<=0){ expire(); return; }
+    $('time').textContent=p2(Math.floor(left/60000))+':'+p2(Math.floor(left%60000/1000));
+    var low = left<5*60000;
+    $('time').className = low?'low':'';
+    $('timerRow').classList.toggle('low', low);
+    var passed = 60-Math.ceil(left/60000);
+    for(var i=0;i<60;i++) ticks[i].className = i<passed ? 'gone' : '';
+  }
+  setInterval(tick,500); tick();
+
+  /* ===== 金额输入 ===== */
+  var raw='';
+  function validAmount(){ var v=parseFloat(raw); return !isNaN(v) && v>0 && v<=MAX; }
+  function fmt(){ return raw===''?'0.00':raw; }
+  function update(){
+    var n=$('num'); n.textContent=fmt(); n.className='num'+(raw===''?' empty':'');
+    var ok = validAmount() && !expired;
+    $('payBtn').disabled = !ok;
+    $('payBtn').textContent = expired ? '收款已失效' : (validAmount() ? '确认付款 ¥'+parseFloat(raw).toFixed(2) : '确认付款');
+  }
+  function say(t){ $('hint').textContent=t; clearTimeout(say.t); say.t=setTimeout(function(){$('hint').textContent='';},1800); }
+  $('pad').addEventListener('click', function(e){
+    var k = e.target.getAttribute && e.target.getAttribute('data-k'); if(!k || expired) return;
+    if(k==='del'){ raw=raw.slice(0,-1); }
+    else if(k==='.'){ if(raw.indexOf('.')<0) raw=(raw===''?'0':raw)+'.'; }
+    else{
+      if(raw==='0') raw=k;
+      else{
+        var dot=raw.indexOf('.');
+        if(dot>=0 && raw.length-dot>2){ say('最多保留两位小数'); return; }
+        var next=raw+k;
+        if(parseFloat(next)>MAX){ say('单笔最高 ¥50,000'); return; }
+        raw=next;
+      }
+    }
+    update();
+  });
+
+  /* ===== 跳转支付宝 ===== */
+  function toast(t){ var e=$('toast'); e.textContent=t; e.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(function(){e.classList.remove('on');},3500); }
+  $('payBtn').addEventListener('click', function(){
+    if(expired || !validAmount()) return;
+    var left=false;
+    function h(){ if(document.hidden) left=true; }
+    document.addEventListener('visibilitychange',h);
+    location.href=LINK;
+    setTimeout(function(){
+      document.removeEventListener('visibilitychange',h);
+      if(!left) toast('没有自动打开支付宝，请确认已安装支付宝，并在系统浏览器中打开本页，或直接扫描二维码');
+    },2500);
+  });
+
+  update();
+})();
+</script>
+</body>
+</html>
