@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5fbf7">
+<title>支付宝收银台</title>
+<style>
+:root{--mint:#36bd91;--mint-dark:#198563;--peach:#f17e60;--ink:#263a32;--muted:#819087;--line:#e5eee8;--paper:#fff;--bg:#f5fbf7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+body{min-height:100vh;display:grid;place-items:center;padding:24px 18px;background:radial-gradient(ellipse at 8% 4%,#d8f6e9 0,transparent 38%),radial-gradient(ellipse at 96% 16%,#ffe5d8 0,transparent 35%),linear-gradient(145deg,#f8fcf8,#f1f8f4)}
+.shell{width:min(100%,420px);position:relative}
+.glow{position:absolute;border-radius:50%;filter:blur(1px);opacity:.75;pointer-events:none}
+.glow.one{width:84px;height:84px;background:#c8f1df;top:-26px;left:-20px}.glow.two{width:58px;height:58px;background:#ffd9c8;right:-13px;bottom:95px}
+.card{position:relative;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.9);border-radius:30px;padding:32px 26px 26px;box-shadow:0 24px 65px rgba(39,100,73,.12);backdrop-filter:blur(14px)}
+.brand{text-align:center}.logo{width:62px;height:62px;margin:0 auto 14px;border-radius:21px;display:grid;place-items:center;font-size:30px;background:linear-gradient(145deg,#e4fff2,#fff0e8);box-shadow:inset 0 0 0 1px #e8f4ec}
+h1{font-size:22px;letter-spacing:.02em;margin:0;color:var(--mint-dark);font-weight:800}.subtitle{font-size:13px;color:var(--muted);margin:8px 0 0}
+.pill{display:inline-flex;align-items:center;gap:7px;margin-top:25px;padding:7px 13px;border-radius:99px;background:#effaf4;color:#378a6d;font-size:12px;font-weight:700}.dot{width:7px;height:7px;border-radius:50%;background:#42c796;box-shadow:0 0 0 4px #dff7eb}
+.label{display:block;margin:22px 0 10px;font-size:13px;color:#66766d;font-weight:700}
+.amount-wrap{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:18px;padding:0 17px;height:72px;background:#fbfefc;transition:.2s}
+.amount-wrap:focus-within{border-color:#69d3a9;box-shadow:0 0 0 4px rgba(54,189,145,.11)}
+.currency{font-size:25px;color:var(--peach);font-weight:800}
+input{border:0;outline:0;min-width:0;width:100%;font-size:29px;font-weight:800;color:var(--ink);background:transparent;font-variant-numeric:tabular-nums}
+input::placeholder{color:#c6d2ca}
+.note{min-height:21px;margin:9px 2px 0;font-size:12px;color:var(--muted);line-height:1.5}
+.note.error{color:#d85c48}.note.ok{color:#248b66}
+.pay{width:100%;height:58px;border:0;border-radius:18px;margin-top:18px;background:linear-gradient(105deg,#ff9878,#ee7658);color:#fff;font-size:17px;font-weight:800;letter-spacing:.03em;box-shadow:0 12px 24px rgba(238,118,88,.24);cursor:pointer;transition:transform .15s,filter .15s}
+.pay:active:not(:disabled){transform:translateY(1px);filter:brightness(.97)}.pay:disabled{background:#dce6df;color:#91a097;box-shadow:none;cursor:not-allowed}
+.secure{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:19px;color:#92a098;font-size:11px}.shield{font-size:13px}
+.footer{text-align:center;color:#a2afa7;font-size:11px;margin:18px 0 0}
+@media(max-width:360px){.card{padding:27px 20px 23px}.amount-wrap{height:66px}input{font-size:26px}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <span class="glow one"></span><span class="glow two"></span>
+  <section class="card">
+    <header class="brand">
+      <div class="logo">🍬</div>
+      <h1>支付宝收银台</h1>
+      <p class="subtitle">请输入您要支付的套餐金额</p>
+    </header>
+    <div class="pill"><i class="dot"></i> 官方套餐金额校验</div>
+    <label class="label" for="amount">支付金额</label>
+    <div class="amount-wrap"><span class="currency">¥</span><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" aria-label="支付金额"></div>
+    <p class="note" id="message" aria-live="polite">请输入后台已配置的套餐金额，系统将自动核对。</p>
+    <button class="pay" id="pay" disabled>立即支付</button>
+    <div class="secure"><span class="shield">🔒</span>金额由服务端核验 · 安全跳转支付宝</div>
+  </section>
+  <p class="footer">支付由一人付提供服务支持</p>
+</main>
+<script>
+(() => {
+  const input = document.getElementById("amount");
+  const button = document.getElementById("pay");
+  const message = document.getElementById("message");
+  let actionId = null;
+  const valid = () => /^\d{1,7}(?:\.\d{1,2})?$/.test(input.value.trim()) && Number(input.value) > 0;
+  const update = () => {
+    button.disabled = !valid() || button.dataset.busy === "1";
+    if (!input.value.trim()) { message.textContent = "请输入后台已配置的套餐金额，系统将自动核对。"; message.className = "note"; }
+    else if (!valid()) { message.textContent = "请输入正确金额，最多保留两位小数。"; message.className = "note error"; }
+    else { message.textContent = "点击立即支付后，将与后台套餐价格进行精确匹配。"; message.className = "note"; }
+  };
+  input.addEventListener("input", () => { actionId = null; update(); });
+  button.addEventListener("click", async () => {
+    if (!valid() || button.dataset.busy === "1") return;
+    if (!actionId) actionId = crypto.randomUUID();
+    button.dataset.busy = "1"; button.disabled = true; button.textContent = "正在核对套餐…";
+    message.className = "note"; message.textContent = "正在安全查询后台套餐，请稍候。";
+    try {
+      const response = await fetch("/api/create-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ amount: input.value.trim(), actionId }) });
+      const result = await response.json();
+      if (!response.ok || !result.purchase_url) throw new Error(result.error || "暂时无法创建支付订单");
+      message.className = "note ok"; message.textContent = "金额匹配成功，正在前往支付宝…";
+      window.location.assign(result.purchase_url);
+    } catch (error) {
+      message.className = "note error"; message.textContent = error.message || "支付请求失败，请稍后重试。";
+      button.dataset.busy = "0"; button.textContent = "重新提交"; button.disabled = !valid();
+    }
+  });
+  update();
+})();
+</script>
+</body>
+</html>
