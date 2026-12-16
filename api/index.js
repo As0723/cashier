@@ -133,12 +133,10 @@ export default async function handler(req, res) {
 
       const match = matches[0];
       const idempotencyKey = "cashier_" + sessionId.replace(/-/g, "") + "_" + body.actionId.replace(/-/g, "");
-      const origin = (req.headers["x-forwarded-proto"] || "https") + "://" + req.headers.host;
       const purchase = await match.client.purchase({
         userId: "cashier_" + sessionId,
         idempotencyKey,
         skuId: match.skuId,
-        callbackURL: origin + "/payment-return",
       });
       const purchaseUrl = purchase?.purchase_url ?? purchase?.purchaseUrl ?? purchase?.url;
       if (typeof purchaseUrl !== "string" || !/^https:\/\//i.test(purchaseUrl)) {
