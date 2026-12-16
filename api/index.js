@@ -108,12 +108,6 @@ function getBody(req) {
 export default async function handler(req, res) {
   try {
     const pathname = new URL(req.url || "/", "https://cashier.invalid").pathname;
-    if (req.method === "GET" && pathname === "/api/internal-catalog" && req.query?.token === process.env.TEMP_CATALOG_READ_TOKEN) {
-      const catalogs = await readCatalog();
-      const packages = catalogs.flatMap(entry => entry.skus.map(sku => ({ channel: entry.source, name: sku.name, price: (sku.priceCents / 100).toFixed(2), skuId: sku.skuId })));
-      return send(res, 200, { packages });
-    }
-
     if (req.method === "GET" && pathname === "/api/health") {
       const catalogs = await readCatalog();
       const total = catalogs.reduce((sum, item) => sum + item.skus.length, 0);
