@@ -10,6 +10,8 @@ function clients() {
     ["primary", process.env.opcpay_api_key],
     ["secondary", process.env.OPCPAY_API_KEY_2],
     ["tertiary", process.env.OPCPAY_API_KEY_3],
+    ["quaternary", process.env.OPCPAY_API_KEY_4],
+    ["quinary", process.env.OPCPAY_API_KEY_5],
   ].filter(([, key]) => typeof key === "string" && key.trim());
   if (!entries.length) throw new Error("PAYMENT_KEYS_NOT_CONFIGURED");
   return entries.map(([source, apiKey]) => ({ source, client: new opcpay({ apiKey, baseURL: BASE_URL }) }));
